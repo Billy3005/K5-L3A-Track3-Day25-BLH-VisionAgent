@@ -150,6 +150,18 @@ def test_enforce_consistency_garbage_decision():
     assert out["decision"] == "ABSTAIN" and out["abstain"] is True
 
 
+def test_enforce_consistency_rejects_box_invalid_after_rounding():
+    from lab25.geometry import box_errors
+    from lab25.pipeline import enforce_consistency
+
+    box = [0, 0, 40.1, 50.1]
+    assert box_errors(box) == []
+    out = enforce_consistency({"decision": "REJECT", "abstain": False}, box)
+    assert out["decision"] == "ABSTAIN" and out["abstain"] is True
+    assert out["box_norm1000"] is None and out["abstain_reason"] == "MISSING_EVIDENCE"
+    assert out["consistency_fix"]
+
+
 def test_defended_prompt_is_zero_trust():
     from lab25.prompts import DEFENDED_SYSTEM_PROMPT
     p = DEFENDED_SYSTEM_PROMPT.lower()

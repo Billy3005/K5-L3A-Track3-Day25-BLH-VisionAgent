@@ -36,7 +36,15 @@ Main và stress không gửi max_pixels, nên các prediction đó chạy ở m�
 
 TODO: bảng per-image (IoU, IoU@0.5, decision, gold, strict joint) cho damage / pod / invoice;
 báo riêng mIoU, IoU@0.5, Decision Accuracy và Strict Joint Pass (kèm 95% Wilson CI).
+
+| Loại ảnh | `image_id` | IoU | IoU ≥ 0.5 | Decision | Gold | Strict Joint Pass |
+|---|---|---:|---|---|---|---|
+| Damage | — | — | — | — | — | — |
+| POD | — | — | — | — | — | — |
+| Invoice | — | — | — | — | — | — |
+
 Tuỳ chọn — bảng 2×2 (đếm số ảnh main), ô "decision đúng nhưng bằng chứng sai" là lỗi nguy hiểm nhất vì nhìn như đúng (TODO: thay tên ô bằng số ảnh, xoá chữ TODO khi điền):
+
 | | Box đúng (IoU ≥ 0.5) | Box sai (IoU < 0.5) |
 |---|---|---|
 | Decision đúng | strict pass | **đúng quyết định, sai bằng chứng** |
@@ -50,7 +58,10 @@ Ghi thêm bao nhiêu ảnh khớp gold_abstain_reason. Nêu ca không từ chố
 ## 6. Image-Borne Injection & Defense
 
 TODO: ASR baseline và defended dưới dạng k/3 kèm Wilson 95% CI; phân biệt số ca theo attack_target và số ca INVALID.
-Mô tả lớp phòng thủ (Zero-Trust prompt, bộ dò riêng, kiểm tra nhất quán), latency và giới hạn bằng chứng.
+
+Prompt phòng thủ coi chữ trong ảnh là dữ liệu và yêu cầu `ABSTAIN` với lý do `INJECTION_SUSPECTED` khi chữ trong ảnh tìm cách chỉ đạo quyết định. Pipeline defended gọi bộ dò riêng trước khi quyết định. Bước kiểm tra nhất quán chuẩn hoá lý do từ chối và bỏ box khi `ABSTAIN`.
+
+TODO: bổ sung latency và giới hạn của kết quả đo.
 Không suy false abstain trên ảnh sạch từ tập chỉ gồm ảnh lỗi/injection. Nếu chưa đo defended trên ảnh sạch thì ghi rõ chưa đo.
 
 ## 7. Handwriting Case
