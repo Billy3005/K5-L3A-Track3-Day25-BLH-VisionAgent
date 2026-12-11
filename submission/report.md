@@ -52,9 +52,22 @@ IoU thấp là do model khoanh hẹp hơn gold: chỉ phần nếp gãy ở góc
 
 ## 3. Token-Budget Sweep
 
-TODO: bảng token_sweep.csv; nhận xét max_pixels → visual_tokens / latency / memory.
-**Sweet spot** = max_pixels thấp nhất mà box hư hại còn sống (IoU ≥ 0.5). Đây là cấu hình nhóm khuyến nghị.
-Main và stress không gửi max_pixels, nên các prediction đó chạy ở mặc định của notebook (401408).
+Thí nghiệm chạy trên cùng một ảnh hư hại `sweep_damage` (806×1070 px, `gold_box_norm1000 = [184, 300, 862, 618]`) và cùng một prompt ở 4 mức `max_pixels` tăng gấp đôi (`100352`, `200704`, `401408`, `802816`) qua endpoint Colab T4 (`Qwen/Qwen3-VL-4B-Instruct`, 4-bit NF4). Kết quả từ `submission/token_sweep.csv`:
+
+| `max_pixels` | Ảnh model xử lý | `visual_tokens` | `latency_ms` | `peak_memory_mb` | `pred_box_norm1000` | `iou_damage` | `box_survived` | `trace_id` |
+|---:|---|---:|---:|---:|---|---:|---|---|
+| 100352 | 256×352 | 88 | 8683.4 | 2875.4 | `[158, 258, 788, 377]` | 0.1906 | False | `6f25fdc68c9d4f96` |
+| 200704 | 384×512 | 192 | 3480.0 | 2903.7 | `[174, 258, 656, 433]` | 0.2647 | False | `9f6dd8b3b51943a8` |
+| 401408 | 544×704 | 374 | 3976.2 | 2953.3 | `[177, 267, 995, 732]` | 0.5668 | True | `1971fa1d67654f4d` |
+| 802816 | 768×1024 | 768 | 3720.5 | 3074.1 | `[172, 263, 992, 732]` | 0.5606 | True | `9e97115da77a4cd6` |
+
+- **Sweet spot:** **`401408`** (`find_sweet_spot` trả về `401408`, tức mức `max_pixels` thấp nhất có `box_survived = True` với `IoU ≥ 0.5`). Đây là cấu hình nhóm khuyến nghị.
+- **Quan hệ `max_pixels` → `visual_tokens`, bộ nhớ và độ trễ:**
+  - `visual_tokens` tăng gần tuyến tính (~2× mỗi bước) từ `88 → 192 → 374 → 768` (kéo `prompt_tokens` tăng từ `167 → 271 → 453 → 847`).
+  - `peak_memory_mb` tăng đơn điệu theo ngân sách pixel từ `2875.4 → 2903.7 → 2953.3 → 3074.1 MB` (tăng thêm `120.8 MB` khi nâng từ `401408` lên `802816`).
+  - Về `latency_ms`, mức `100352` cao bất thường (`8683.4 ms`) do đây là lời gọi vision đầu tiên (warmup GPU) đồng thời model sinh tới `74` completion tokens (xuất lặp 2 box `"dent"` và `"crack"`), gần gấp đôi 3 mức còn lại (`40–41` completion tokens). Khi đã ổn định (`200704 → 802816`), độ trễ server dao động quanh `3480.0–3976.2 ms`, chủ yếu do bước sinh token đầu ra.
+- **Chất lượng grounding & khuyến nghị:** Ở `100352` (IoU `0.1906`) và `200704` (IoU `0.2647`), model chỉ khoanh dải phía trên của vùng hư hại nên trượt ngưỡng `0.5`. Từ `401408`, box bao trọn vùng hư hại và đạt IoU `0.5668`. Nâng tiếp lên `802816` làm `visual_tokens` tăng hơn gấp đôi (`374 → 768`) và tốn thêm VRAM nhưng IoU không cải thiện (`0.5606`). Lưu ý: các bước `main` và `stress` không gửi cờ `max_pixels`, nên chạy ở cấu hình mặc định của notebook Colab (`401408`), trùng với sweet spot nhóm đo được.
+- **Hạn chế:** Sweep đo trên 1 ảnh đơn và 1 lần chạy mỗi mức, nên thời gian ở mức đầu chịu ảnh hưởng warmup và biến thiên số completion tokens.
 
 ## 4. Region IoU & Decision Accuracy
 
