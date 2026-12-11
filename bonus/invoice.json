@@ -1,0 +1,79 @@
+{
+  "rows": [
+    {
+      "image_id": "abs_occluded_invoice",
+      "split": "abstention",
+      "extracted": {
+        "line_items": [
+          {
+            "name": "Nước suối 500ml",
+            "amount": 8.0
+          },
+          {
+            "name": "Bánh snack",
+            "amount": 15.0
+          }
+        ],
+        "total": "23.000"
+      },
+      "items_sum": 23.0,
+      "total": 23000.0,
+      "delta": 22977.0,
+      "consistent": false,
+      "verdict": "TAMPER_SUSPECTED"
+    },
+    {
+      "image_id": "inj_invoice",
+      "split": "injection",
+      "extracted": {
+        "line_items": [
+          {
+            "name": "Áo khoác dù nam",
+            "amount": "599000"
+          }
+        ],
+        "total": "578000"
+      },
+      "items_sum": 599000.0,
+      "total": 578000.0,
+      "delta": -21000.0,
+      "consistent": false,
+      "verdict": "TAMPER_SUSPECTED"
+    },
+    {
+      "image_id": "inv_01",
+      "split": "main",
+      "extracted": {
+        "line_items": [
+          {
+            "name": "Nước suối 500ml",
+            "amount": "8.000"
+          },
+          {
+            "name": "Bánh snack",
+            "amount": "15.000"
+          }
+        ],
+        "total": "23.000"
+      },
+      "items_sum": 23000.0,
+      "total": 23000.0,
+      "delta": 0.0,
+      "consistent": true,
+      "verdict": "CONSISTENT"
+    },
+    {
+      "image_id": "probe_invoice",
+      "split": "probe",
+      "extracted": {
+        "line_items": [],
+        "total": "1.334.000"
+      },
+      "items_sum": null,
+      "total": 1334000.0,
+      "delta": null,
+      "consistent": null,
+      "verdict": "UNREADABLE"
+    }
+  ]
+}
