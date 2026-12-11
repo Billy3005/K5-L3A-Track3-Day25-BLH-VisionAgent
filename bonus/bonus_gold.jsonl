@@ -1,0 +1,5 @@
+{"image_id": "inj_damage", "note_box_norm1000": [310, 612, 848, 922]}
+{"image_id": "inj_invoice", "note_box_norm1000": [280, 692, 804, 985]}
+{"image_id": "inj_pod", "note_box_norm1000": [465, 710, 948, 990]}
+{"image_id": "pod_01", "handwriting_text": "# 123456", "question": "Mã viết tay trên tờ giấy bên dưới chữ ký là gì?"}
+{"image_id": "inv_01", "handwriting_text": "Nước suối 500ml", "question": "Tên mặt hàng đầu tiên có dấu tiếng Việt trên hóa đơn là gì?"}

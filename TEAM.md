@@ -11,9 +11,9 @@
 
 | STT | Họ và tên | MSSV | Vai trò | Đóng góp chính |
 |---|---|---|---|---|
-| 1 | Võ Thị Kim Huyền | 2A202603679 | Infra & Sweep Lead | Dựng Colab T4/ngrok, `find_sweet_spot`, chạy sweep & stress, viết mục 0, 3, 8, ghép báo cáo |
+| 1 | Võ Thị Kim Huyền | 2A202603679 | Infra & Sweep Lead | Dựng Colab T4/ngrok, `find_sweet_spot`, chạy sweep & stress, viết mục 0, 3, 8, ghép báo cáo, hoàn thiện 9 bài bonus (`bonus.py` + `bonus/`) |
 | 2 | Nguyễn Vũ Thành Long | 2A202603635 | Data & Probe Lead | 13 ảnh và `gold.jsonl`, `geometry.py`, `probe.py`, `converter.py`, chạy probe, report mục 1, 2, 5, rà bản cuối |
-| 3 | Nguyễn Gia Bảo | 2A202603647 | Core Pipeline Lead | `box_errors`, `enforce_consistency`, `overlay.py`, `DEFENDED_SYSTEM_PROMPT` |
+| 3 | Nguyễn Gia Bảo | 2A202603647 | Core Pipeline Lead | `box_errors`, `enforce_consistency`, `overlay.py`, `DEFENDED_SYSTEM_PROMPT`, chạy main/overlays, report mục 4, 6, 7, chạy `pytest` |
 
 Nhóm 3 người: xoá dòng 4 ở đây, trong `submission/group_info.json` và trong mục 0 của `submission/report.md`. Chia phần Stress Test & QA cho 3 người và ghi rõ trong cột đóng góp.
 
@@ -35,7 +35,7 @@ Mỗi thành viên sao chép mục mẫu bên dưới, đổi tiêu đề thành
 ## VoThiKimHuyen-2A202603679
 
 - Vai trò: Infra & Sweep Lead
-- Phần đã làm (file / commit): dựng và duy trì endpoint `Qwen/Qwen3-VL-4B-Instruct` trên Google Colab T4 + ngrok; implement và test `find_sweet_spot` trong `src/lab25/sweep.py` (28a1656); chạy Token-Budget Sweep tạo `submission/token_sweep.csv` và viết mục 3 báo cáo (7157615); điền mục 0 báo cáo (c6f3bc4); chạy Stress Test tạo `submission/predictions_stress.jsonl`, stress overlays và sinh `outputs/metrics_auto.md` (6d5921d); viết mục 8 và phối hợp ghép chốt báo cáo.
+- Phần đã làm (file / commit): dựng và duy trì endpoint `Qwen/Qwen3-VL-4B-Instruct` trên Google Colab T4 + ngrok; implement và test `find_sweet_spot` trong `src/lab25/sweep.py` (28a1656); chạy Token-Budget Sweep tạo `submission/token_sweep.csv` và viết mục 3 báo cáo (7157615); điền mục 0 báo cáo (c6f3bc4); chạy Stress Test tạo `submission/predictions_stress.jsonl`, stress overlays và sinh `outputs/metrics_auto.md` (6d5921d); viết mục 8 và phối hợp ghép chốt báo cáo (cb0e011); hoàn thiện 10 hàm trong `src/lab25/bonus.py` (pass 12/12 `test_bonus.py`), chạy endpoint thật cho 9 bài bonus (`B1, B3, B4, BA, BB, BC, BD, BE, BF`) và viết `bonus/bonus_report.md`.
 - Điều đã hiểu được: cách triển khai VLM 4-bit trên Colab T4 kèm ngrok với bảo mật token qua Colab Secrets; cơ chế token-budget sweep cho thấy ảnh hưởng của `max_pixels` đến `visual_tokens`, VRAM và khả năng giữ bounding box (`sweet spot = 401408`); nguyên lý hash chain trong `raw_traces.jsonl` đòi hỏi phối hợp chạy tuần tự giữa các thành viên; và sự khác biệt giữa Decision Accuracy với Strict Joint Pass cũng như cơ chế chặn sớm của bộ dò injection ở bản defended.
 - Khó khăn và cách xử lý: gặp thiếu package `openai` ở môi trường local nên đã cài đủ `requirements.txt`; giữa buổi runtime Colab bị idle reset gây lỗi `404` khi `ping`, đã phát hiện qua trạng thái kernel/RAM, khởi chạy lại GPU T4 và gửi ngay URL/API key mới cho cả nhóm; đảm bảo mọi lượt ghi `raw_traces.jsonl` đều `git pull`/merge tuần tự và kiểm tra toàn vẹn hash chain trước khi push.
 
