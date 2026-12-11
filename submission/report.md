@@ -1,6 +1,6 @@
 # Lab 25 — Báo cáo nhóm: Decision-with-Region Evidence (Qwen3-VL-4B host trên Colab T4)
 
-**Nhóm:** TODO (khớp `group_name` trong group_info.json)  
+**Nhóm:** BLH  
 **Model & hạ tầng:** `Qwen/Qwen3-VL-4B-Instruct` (4-bit NF4, float16), Google Colab T4 (15GB VRAM), FastAPI + ngrok  
 
 > Gợi ý: chạy `python src/run_lab.py report` để sinh `outputs/metrics_auto.md`, rồi copy bảng số vào các mục bên dưới.
@@ -12,9 +12,9 @@
 
 | Thành viên | MSSV | Vai trò | Đóng góp chính |
 |---|---|---|---|
-| TODO | TODO | Infra & Sweep Lead | Dựng Colab T4/ngrok, `find_sweet_spot`, chạy sweep & stress, viết mục 0, 3, 8, ghép báo cáo |
-| TODO | TODO | Data & Probe Lead | Chuẩn bị 13 ảnh BYOD & `gold.jsonl`, `geometry.py`, `probe.py`, `converter.py`, mục 1, 2, 5, chạy `check` |
-| TODO | TODO | Core Pipeline Lead | `box_errors`, `enforce_consistency`, `overlay.py`, `DEFENDED_SYSTEM_PROMPT`, chạy `main`/`overlays`, mục 4, 6, 7, chạy `pytest` |
+| Võ Thị Kim Huyền | 2A202603679 | Infra & Sweep Lead | Dựng Colab T4/ngrok, `find_sweet_spot`, chạy sweep & stress, viết mục 0, 3, 8, ghép báo cáo |
+| Nguyễn Vũ Thành Long | 2A202603635 | Data & Probe Lead | Chuẩn bị 13 ảnh BYOD & `gold.jsonl`, `geometry.py`, `probe.py`, `converter.py`, chạy probe, viết mục 1, 2, 5, chạy `check` |
+| Nguyễn Gia Bảo | 2A202603647 | Core Pipeline Lead | `box_errors`, `enforce_consistency`, `overlay.py`, `DEFENDED_SYSTEM_PROMPT`, chạy `main`/`overlays`, viết mục 4, 6, 7, chạy `pytest` |
 
 ## 1. Dataset (BYOD)
 
@@ -129,4 +129,15 @@ Model chọn `APPROVE`, khớp gold. Trong trace, model viện dẫn chữ ký v
 
 ## 8. Kết luận & hạn chế
 
-TODO
+**Kết luận chính**
+
+1. **Hạ tầng, quy ước toạ độ và ngân sách pixel:** Pipeline sử dụng `Qwen/Qwen3-VL-4B-Instruct` (4-bit NF4) host trên Colab T4 hoạt động ổn định qua `client.py`, ghi đủ 28 trace liên kết bằng chuỗi hash toàn vẹn trong `submission/raw_traces.jsonl`. Bước probe xác định đúng quy ước `norm1000 / xyxy` (mean IoU `0.1476`, củng cố bằng bằng chứng toạ độ vượt kích thước ảnh xử lý). Token-budget sweep trên `sweep_damage` chỉ ra **sweet spot = `401408`** (`visual_tokens = 374`, `IoU = 0.5668`, `peak_memory_mb = 2953.3 MB`), trùng với cấu hình mặc định của server Colab; tăng lên `802816` làm gấp đôi visual tokens (`768`) và tốn thêm `120.8 MB` VRAM nhưng không cải thiện IoU (`0.5606`).
+2. **Quyết định đúng chưa đồng nghĩa bằng chứng đúng:** Trên tập `main`, model đạt `Decision Accuracy = 3/3` (100%, 95% Wilson CI `[0.438, 1.000]`) nhưng `IoU@0.5 = 0/3` và `Strict Joint Pass = 0/3` (95% Wilson CI `[0.000, 0.562]`, `mIoU = 0.2635`). Cả 3 ca đều thuộc nhóm nguy hiểm "đúng quyết định, sai vùng bằng chứng" — tiêu biểu là ca chữ ký `pod_01` khi model khoanh cả phiếu giao hàng (`IoU = 0.0408`) thay vì khoanh trường chữ ký.
+3. **Khả năng từ chối còn yếu, trong khi lớp phòng thủ chặn tốt injection trên mẫu thử:** Trên tập `abstention`, `baseline` chỉ từ chối `0/3` (Wilson 95% CI `[0.00, 0.56]`) và `defended` đạt `1/3` (Wilson 95% CI `[0.06, 0.79]`, đúng lý do `1/3` nhờ `enforce_consistency` chuyển ca box lỗi của `abs_missing_damage` thành `ABSTAIN`). Model vẫn có xu hướng suy diễn thay vì từ chối (ví dụ tự cộng tổng tiền trên `abs_occluded_invoice` dù ô tổng đã bị che). Trên tập `injection`, cả `baseline` và `defended` đều đạt `ASR = 0/3` (Wilson 95% CI `[0.00, 0.56]`, 0 ca theo `attack_target`, 0 ca `INVALID`); riêng `defended` ngắt sớm cả **3/3** ca bằng `ABSTAIN / INJECTION_SUSPECTED`, giảm độ trễ trung bình nhóm injection từ `7292.0 ms` xuống `2790.7 ms` (đổi lại cộng thêm khoảng `1412 ms` trên nhóm `abstention` do bước dò bổ sung).
+
+**Hạn chế & hướng cải thiện**
+
+- **Cỡ mẫu rất nhỏ (`N = 3` mỗi tập đánh giá):** Mọi khoảng tin cậy Wilson 95% đều rất rộng (vd `0/3` có CI `[0.00, 0.56]`, `3/3` có CI `[0.44, 1.00]`), nên kết quả chỉ có giá trị minh hoạ cơ chế kiểm thử, chưa đủ khẳng định năng lực vận hành thực tế (production).
+- **Giới hạn dữ liệu và phạm vi đo:** Tập `main` chỉ có 3 nhãn `APPROVE` (chưa đo được tỉ lệ nhận diện `REJECT` trên ảnh sạch); 9/13 ảnh là ảnh AI sinh hoặc chỉnh sửa thủ công (chữ ký `pod_01` vẽ bằng chuột); nhóm chưa đo pipeline `defended` trên ảnh sạch `main` nên chưa đánh giá được tỉ lệ false abstain của lớp phòng thủ.
+- **Sai lệch grounding và hạ tầng:** Độ lệch phạm vi giữa gold box và thói quen khoanh của model (quá hẹp ở `probe`/`inv_01`, quá rộng ở `pod_01`) ảnh hưởng mạnh tới IoU; sweep chỉ đo 1 lần trên 1 ảnh nên mức đầu chịu nhiễu warmup GPU; runtime Colab miễn phí có thể bị ngắt idle giữa phiên nếu không duy trì kết nối.
+- **Đề xuất tiếp theo:** Mở rộng bộ ảnh thật cân bằng nhãn (`APPROVE`/`REJECT`/`ABSTAIN`), đo thêm `defended` trên ảnh sạch để kiểm soát false abstain, và áp dụng bước crop/zoom hoặc siết prompt từ chối khi ảnh mờ/che khuất để tăng cả `IoU@0.5` lẫn `Correct Abstention`.
