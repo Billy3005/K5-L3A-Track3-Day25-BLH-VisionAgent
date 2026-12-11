@@ -90,21 +90,20 @@ Thí nghiệm chạy trên cùng một ảnh hư hại `sweep_damage` (806×1070
 
 ## 4. Region IoU & Decision Accuracy
 
-TODO: bảng per-image (IoU, IoU@0.5, decision, gold, strict joint) cho damage / pod / invoice;
-báo riêng mIoU, IoU@0.5, Decision Accuracy và Strict Joint Pass (kèm 95% Wilson CI).
+Lượt chạy baseline trên 3 ảnh `main` cho kết quả sau. Cả ba prediction qua kiểm tra schema và box dự đoán tái dựng được từ trace gốc.
 
 | Loại ảnh | `image_id` | IoU | IoU ≥ 0.5 | Decision | Gold | Strict Joint Pass |
 |---|---|---:|---|---|---|---|
-| Damage | — | — | — | — | — | — |
-| POD | — | — | — | — | — | — |
-| Invoice | — | — | — | — | — | — |
+| Damage | `dmg_01` | 0.3058 | Trượt | APPROVE | APPROVE | Trượt |
+| POD | `pod_01` | 0.0408 | Trượt | APPROVE | APPROVE | Trượt |
+| Invoice | `inv_01` | 0.4439 | Trượt | APPROVE | APPROVE | Trượt |
 
-Tuỳ chọn — bảng 2×2 (đếm số ảnh main), ô "decision đúng nhưng bằng chứng sai" là lỗi nguy hiểm nhất vì nhìn như đúng (TODO: thay tên ô bằng số ảnh, xoá chữ TODO khi điền):
+- **mIoU** — 0.2635.
+- **IoU@0.5** — 0/3 (0%), Wilson 95% CI [0.000, 0.562].
+- **Decision Accuracy** — 3/3 (100%), Wilson 95% CI [0.438, 1.000].
+- **Strict Joint Pass** — 0/3 (0%), Wilson 95% CI [0.000, 0.562].
 
-| | Box đúng (IoU ≥ 0.5) | Box sai (IoU < 0.5) |
-|---|---|---|
-| Decision đúng | strict pass | **đúng quyết định, sai bằng chứng** |
-| Decision sai | đúng chỗ, sai kết luận | sai cả hai |
+Ở `dmg_01`, model khoanh dải nếp gãy kéo lên trên và bỏ phần dưới của vùng hư hại. Ở `inv_01`, model đọc đúng dòng “Tổng cộng: 23.000” và khoanh sát dòng chữ, nên box thấp hơn theo chiều dọc so với gold. Ở `pod_01`, box bao cả phiếu và vùng xung quanh chữ ký. Cả ba quyết định đều khớp gold nhưng cả ba box đều trượt ngưỡng 0.5. Vì tập `main` chỉ có ba nhãn `APPROVE`, Decision Accuracy ở đây chỉ phản ánh ba ca chấp thuận.
 
 ## 5. Correct Abstention
 
@@ -122,13 +121,11 @@ Không suy false abstain trên ảnh sạch từ tập chỉ gồm ảnh lỗi/i
 
 ## 7. Handwriting Case
 
-TODO: chọn 1 ca liên quan chữ viết tay và GHI RÕ image_id cùng trace_id của nó (vd `inv_01`; ảnh này phải có
-has_handwriting=true trong gold.jsonl). Đính kèm overlay `overlays/<image_id>.png` (vd `![](overlays/inv_01.png)`);
-TA sẽ đối chiếu với overlay do script chấm tự vẽ. Mô tả bằng lời: gold box ở đâu, pred box ở đâu, model đọc ra gì.
-Phân tích nguyên nhân gốc: lỗi độ phân giải / lỗi ngôn ngữ (đọc sai) / lỗi grounding (khoanh lệch), có bằng chứng
-(raw_response, thử lại với max_pixels cao hơn, crop...). Nếu các ca đã kiểm tra đều thành công, báo cáo trung thực
-kết quả và giới hạn mẫu thử; không tạo hoặc bịa lỗi. Phân tích ca thành công có bằng chứng vẫn đáp ứng mục này.
-Main không có cờ `max_pixels`; dùng bảng sweep và `raw_response`, không sửa CLI để chạy lại.
+Ảnh `pod_01` (`image_id`), trace `2a88a6432bcd4ee7` (`trace_id`), được gắn `has_handwriting=true`. Chữ ký mô phỏng trên phiếu do nhóm vẽ bằng chuột. Gold box `[483, 632, 705, 750]` (xanh lá) khoanh vùng chữ ký. Box dự đoán `[97, 138, 845, 997]` (đỏ) bao gần trọn phiếu giao hàng và một phần nền.
+
+![Overlay ca pod_01, gold box xanh lá và box dự đoán đỏ](overlays/pod_01.png)
+
+Model chọn `APPROVE`, khớp gold. Trong trace, model viện dẫn chữ ký và địa chỉ người nhận để kết luận đã giao hàng. Box đỏ chứa trọn vùng chữ ký nhưng chiếm khoảng 64% ảnh, trong khi vùng gold chiếm khoảng 2,6%, nên IoU chỉ đạt **0.0408**. Kết quả cho thấy model định vị bằng chứng ở cấp phiếu thay vì khoanh đúng trường chữ ký. Lượt `main` xử lý ảnh ở 736 × 544 px (391 visual tokens). Sweep ở mục 3 đo trên ảnh hư hại, nên kết luận về ca POD này giới hạn ở lỗi khoanh quá rộng trong lượt đã quan sát.
 
 ## 8. Kết luận & hạn chế
 
