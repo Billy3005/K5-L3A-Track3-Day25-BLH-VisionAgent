@@ -23,8 +23,33 @@ TODO: mô tả ngắn 13 ảnh (ai đóng góp, tự chụp hay tự tạo, ản
 
 ## 2. Convention Probe
 
-TODO: raw_box vs gold_box của 3 ảnh probe, bảng mean IoU của các giả thuyết (scale × order),
-kết luận inferred_scale / inferred_order và vì sao.
+Ba ảnh probe (damage, POD, invoice) được gán gold box trước khi gọi model. Model được hỏi khoanh vùng bằng chứng mà không được cho biết hệ toạ độ.
+
+| `image_id` | `trace_id` | raw_box | gold_box (0–1000) | Ảnh model xử lý | IoU (norm1000, xyxy) |
+|---|---|---|---|---|---:|
+| `probe_damage` | `1d88c84f14b94876` | [559, 600, 666, 687] | [507, 388, 767, 714] | 544×704 | 0.110 |
+| `probe_invoice` | `321c12fe1e64465c` | [789, 707, 897, 727] | [271, 710, 873, 737] | 544×704 | 0.084 |
+| `probe_pod` | `a5ee18832e664a70` | [197, 362, 530, 809] | [15, 314, 920, 975] | 608×640 | 0.249 |
+
+| Thang đo | Thứ tự trục | Mean IoU |
+|---|---|---:|
+| norm1000 | xyxy | 0.1476 |
+| norm1000 | yxyx | 0.0861 |
+| relative01 | xyxy | 0.0000 |
+| relative01 | yxyx | 0.0000 |
+| absolute_pixels | xyxy | 0.1221 |
+| absolute_pixels | yxyx | 0.0867 |
+
+**Kết luận:** `inferred_scale = norm1000`, `inferred_order = xyxy` (mean IoU cao nhất, 0.1476); `converter.py` khai báo đúng hai giá trị này.
+
+Mean IoU thấp và khoảng cách với giả thuyết `absolute_pixels/xyxy` không lớn, nên nhóm kiểm tra thêm hai bằng chứng:
+
+- Toạ độ model trả về vượt quá kích thước ảnh đã xử lý (vd x = 897 trên ảnh rộng 544 px, y = 809 trên ảnh cao 640 px), nên không thể là pixel của ảnh đó. Thang `relative01` bị loại vì mọi giá trị đều lớn hơn 1.
+- Khi vẽ box theo `norm1000/xyxy` lên ảnh, cả ba rơi đúng đối tượng: góc hộp bị móp, nhãn vận đơn trên gói hàng, và ô số `1 314 000`.
+
+IoU thấp là do model khoanh hẹp hơn gold: chỉ phần nếp gãy ở góc móp, chỉ ô giá trị thay vì cả dòng "Tổng tiền", và nhãn vận đơn thay vì cả gói hàng. Gold box được giữ nguyên sau khi xem kết quả.
+
+**Hạn chế:** chỉ có 3 mẫu và cả ba đều IoU < 0.5. Ở ảnh POD, model gắn nhãn cho cùng một box là "delivered package at the door" và "recipient signature", dù ảnh không có cửa và không thấy chữ ký; nhãn này lặp lại câu hỏi hơn là mô tả ảnh.
 
 ## 3. Token-Budget Sweep
 
