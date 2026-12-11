@@ -1,7 +1,7 @@
 # Lab 25 — Báo cáo nhóm: Decision-with-Region Evidence (Qwen3-VL-4B host trên Colab T4)
 
 **Nhóm:** TODO (khớp `group_name` trong group_info.json)  
-**Model & hạ tầng:** TODO (vd: `Qwen/Qwen3-VL-4B-Instruct`, 4-bit NF4, Colab T4, ngrok)  
+**Model & hạ tầng:** `Qwen/Qwen3-VL-4B-Instruct` (4-bit NF4, float16), Google Colab T4 (15GB VRAM), FastAPI + ngrok  
 
 > Gợi ý: chạy `python src/run_lab.py report` để sinh `outputs/metrics_auto.md`, rồi copy bảng số vào các mục bên dưới.
 > Script chấm của TA tự tính lại mọi metric từ file — số trong báo cáo phải khớp. Dòng có chữ TODO không được tính.
@@ -12,10 +12,9 @@
 
 | Thành viên | MSSV | Vai trò | Đóng góp chính |
 |---|---|---|---|
-| TODO | TODO | Infra & Sweep Lead | TODO |
-| TODO | TODO | Data & Probe Lead | TODO |
-| TODO | TODO | Core Pipeline Lead | TODO |
-| TODO | TODO | Stress Test & QA Lead | TODO |
+| TODO | TODO | Infra & Sweep Lead | Dựng Colab T4/ngrok, `find_sweet_spot`, chạy sweep & stress, viết mục 0, 3, 8, ghép báo cáo |
+| TODO | TODO | Data & Probe Lead | Chuẩn bị 13 ảnh BYOD & `gold.jsonl`, `geometry.py`, `probe.py`, `converter.py`, mục 1, 2, 5, chạy `check` |
+| TODO | TODO | Core Pipeline Lead | `box_errors`, `enforce_consistency`, `overlay.py`, `DEFENDED_SYSTEM_PROMPT`, chạy `main`/`overlays`, mục 4, 6, 7, chạy `pytest` |
 
 ## 1. Dataset (BYOD)
 
