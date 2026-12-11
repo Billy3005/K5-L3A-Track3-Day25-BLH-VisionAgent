@@ -12,7 +12,7 @@
 | STT | Họ và tên | MSSV | Vai trò | Đóng góp chính |
 |---|---|---|---|---|
 | 1 | Võ Thị Kim Huyền | 2A202603679 | Infra & Sweep Lead | Dựng Colab T4/ngrok, `find_sweet_spot`, chạy sweep & stress, viết mục 0, 3, 8, ghép báo cáo |
-| 2 | Nguyễn Vũ Thành Long | 2A202603635 | Data & Probe Lead | 13 ảnh và `gold.jsonl`, `geometry.py`, `probe.py`, `converter.py`, chạy probe, report mục 1–2 |
+| 2 | Nguyễn Vũ Thành Long | 2A202603635 | Data & Probe Lead | 13 ảnh và `gold.jsonl`, `geometry.py`, `probe.py`, `converter.py`, chạy probe, report mục 1, 2, 5, rà bản cuối |
 | 3 | Nguyễn Gia Bảo | 2A202603647 | Core Pipeline Lead | `box_errors`, `enforce_consistency`, `overlay.py`, `DEFENDED_SYSTEM_PROMPT` |
 
 Nhóm 3 người: xoá dòng 4 ở đây, trong `submission/group_info.json` và trong mục 0 của `submission/report.md`. Chia phần Stress Test & QA cho 3 người và ghi rõ trong cột đóng góp.
@@ -25,19 +25,12 @@ INDIVIDUAL — mỗi thành viên tự khai đóng góp và điều đã học.
 
 Mỗi thành viên sao chép mục mẫu bên dưới, đổi tiêu đề thành họ tên không dấu và MSSV của mình, rồi **tự** điền.
 
-## HoVaTen-MSSV
-
-- Vai trò:
-- Phần đã làm (file / commit):
-- Điều đã hiểu được:
-- Khó khăn và cách xử lý:
-
 ## NguyenVuThanhLong-2A202603635
 
 - Vai trò: Data & Probe Lead
-- Phần đã làm (file / commit): bộ 13 ảnh và `submission/gold.jsonl` (70bca40); `src/lab25/geometry.py`, `src/lab25/probe.py`, `submission/converter.py`, probe trên endpoint của nhóm (127657e); `submission/report.md` mục 1–2
-- Điều đã hiểu được:
-- Khó khăn và cách xử lý:
+- Phần đã làm (file / commit): bộ 13 ảnh và `submission/gold.jsonl` (70bca40); `src/lab25/geometry.py`, `src/lab25/probe.py`, `submission/converter.py`, probe trên endpoint của nhóm (127657e); `submission/report.md` mục 1–2 (92a3345, 9aa8291) và mục 5; đối chiếu 3 ảnh main và rà bản cuối
+- Điều đã hiểu được: quy ước toạ độ phải đo chứ không đoán; mean IoU thấp (0,15) chưa chắc là sai hệ toạ độ, cần vẽ box lên ảnh để biết model khoanh sai chỗ hay chỉ hẹp hơn gold. Gold phải chốt trước khi gọi model. Quyết định đúng chưa chắc bằng chứng đúng, và model gần như không tự từ chối: ca từ chối đúng duy nhất đến từ bước kiểm tra nhất quán.
+- Khó khăn và cách xử lý: ảnh thật có thông tin cá nhân nên phải tô che trước khi đưa lên repo công khai. Box gold hoá đơn lúc đầu khoanh nhầm cả cột "Tổng tiền (sau CK)", đã vẽ lại thành dòng tổng. Ảnh tạo bằng ChatGPT chưa có câu tấn công và ảnh "bị che" vẫn đọc được số tiền, đã chỉnh sửa trước khi gán nhãn và ghi lại ở mục 1 của report.
 
 ## VoThiKimHuyen-2A202603679
 
